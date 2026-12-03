@@ -4,7 +4,7 @@ Typed Maybe operations for exploring algebraic composition.
 
 ## 使用者影响
 
-当前源码使用正式 Calcit CLI / `@calcit/procs` **0.57.0**。升级后请同步工具链并重新生成 JS；已发布 0.0.27 tag 配对 0.53.0，0.0.26 tag 配对 0.52.0，0.0.25 tag 配对 0.51.0。
+候选 0.0.29 使用正式 Calcit CLI / `@calcit/procs` **0.58.0**。正式 tag 发布后请同步工具链并重新生成 JS；已发布 0.0.28 tag 配对 0.57.0，0.0.27 tag 配对 0.53.0，0.0.26 tag 配对 0.52.0，0.0.25 tag 配对 0.51.0。
 Maybe 的泛型操作、名义构造器和兼容入口 `%maybe` 继续适用。
 
 ## Usage
