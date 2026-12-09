@@ -4,7 +4,7 @@ Typed Maybe operations for exploring algebraic composition.
 
 ## 使用者影响
 
-候选 0.0.32 使用正式 Calcit CLI / `@calcit/procs` **0.61.0**。正式 tag 发布后请同步工具链并重新生成 JS；已发布 0.0.31 tag 配对 0.58.2，0.0.30 tag 配对 0.58.1，0.0.28 tag 配对 0.57.0，0.0.27 tag 配对 0.53.0，0.0.26 tag 配对 0.52.0，0.0.25 tag 配对 0.51.0。
+当前源码验证预发布 Calcit CLI / `@calcit/procs` **0.62.0-alpha.4**；配套模块 tag 尚未发布，使用前请同步工具链并重新生成 JS。已发布 0.0.31 tag 配对 0.58.2，0.0.30 tag 配对 0.58.1，0.0.28 tag 配对 0.57.0，0.0.27 tag 配对 0.53.0，0.0.26 tag 配对 0.52.0，0.0.25 tag 配对 0.51.0。
 Maybe 的泛型操作、名义构造器和兼容入口 `%maybe` 继续适用。
 
 ## Usage
@@ -40,7 +40,7 @@ retired; current enum/match examples are exercised in `algebra.test/test-match`.
 
 ## Development
 
-开发工具链使用已完整发布配对的 Calcit / `@calcit/procs` 0.61.0、Node 24 和 Yarn
+开发工具链使用预发布的 Calcit / `@calcit/procs` 0.62.0-alpha.4、Node 24 和 Yarn
 4.18.0（node-modules linker）。新解析出的 npm 包版本必须已发布至少 60 分钟；本仓库未配置单包豁免；
 已有 immutable 锁版本不重新计算等待时间。
 
