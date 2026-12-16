@@ -11,18 +11,18 @@
     'algebra.maybe $ %{} 'FileEntry
       :defs $ {}
         '%maybe $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn %maybe (tag & args)
-            match tag
-              :none $ if (.empty? args) (maybe-class :none) (raise "|Maybe0:none expects zero payloads")
-              :some $ if
+          :code $ quote $ defmacro %maybe (tag & args)
+            if (.empty? args)
+              quasiquote $ maybe-class ~tag
+              if
                 = 1 $ .len args
-                maybe-class :some $ .unwrap $ first args
-                raise "|Maybe0:some expects one payload"
-              _ $ raise |unknown-maybe-variant
+                let
+                    v $ .unwrap $ first args
+                  quasiquote $ maybe-class ~tag ~v
+                raise "|%maybe expects 0 or 1 payload"
           :examples $ []
-          :schema $ quote $ Fn Tag (& T)
-            -> $ Maybe0 T
-            :generics T
+          :schema $ quote $ Macro Syntax (& Syntax)
+            -> $ Expr Dynamic
           :tests $ [] $ %{} 'TestEntry (:name |compatibility-construction)
             :code $ quote $ do
               assert= (maybe-class :none) (%maybe :none)
