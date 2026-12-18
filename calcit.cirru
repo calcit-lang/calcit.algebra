@@ -220,12 +220,12 @@
               is $ = (algebra.maybe/maybe-class :some 2)
                 maybe:bind (algebra.maybe/maybe-class :some 1)
                   fn (x)
-                    hint-fn $ Fn Number $ -> (algebra.maybe/Maybe0 Number)
+                    fn-type $ Fn Number $ -> (algebra.maybe/Maybe0 Number)
                     algebra.maybe/maybe-class :some $ inc x
               is $ = (algebra.maybe/maybe-class :none)
                 maybe:bind (algebra.maybe/maybe-class :none)
                   fn (x)
-                    hint-fn $ Fn Number $ -> (algebra.maybe/Maybe0 Number)
+                    fn-type $ Fn Number $ -> (algebra.maybe/Maybe0 Number)
                     algebra.maybe/maybe-class :some $ inc x
               , |apply
                 is $ = (algebra.maybe/maybe-class :some 2)
@@ -248,13 +248,13 @@
                   let
                       value $ maybe-class :some 1
                       mapped $ .map value $ fn (x)
-                        hint-fn $ Fn Number $ -> String
+                        fn-type $ Fn Number $ -> String
                         str x
                     assert= (maybe-class :some |1)
                       assert-type mapped $ algebra.maybe/Maybe0 String
                     assert= (maybe-class :some 2)
                       .bind value $ fn (x)
-                        hint-fn $ Fn Number $ -> (algebra.maybe/Maybe0 Number)
+                        fn-type $ Fn Number $ -> (algebra.maybe/Maybe0 Number)
                         maybe-class :some $ inc x
                     assert= (maybe-class :some 2)
                       .apply value $ maybe-class :some inc
