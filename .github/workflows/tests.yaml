@@ -40,7 +40,7 @@ jobs:
         caps verify --toolchain
         calcit calcit.cirru edit format
         git diff --quiet --exit-code -- calcit.cirru
-        calcit calcit.cirru --check-only --all-defs
+        calcit calcit.cirru --check-only --all-defs --include-tests --static-core
         calcit calcit.cirru fix --workflow strict --verify
         calcit calcit.cirru --check-only --ns algebra.maybe --summary-only --format edn
         calcit calcit.cirru analyze weak-types --only coverage --summary-only --format edn
@@ -48,9 +48,10 @@ jobs:
         calcit calcit.cirru docs format-md README.md --check
         calcit calcit.cirru docs check-md README.md --failures-only
 
-    - name: Test native and JavaScript backends
+    - name: Test native, JavaScript, and WASM backends
       run: |
-        calcit calcit.cirru test --require-match
+        calcit calcit.cirru test --backend native,js --require-match
+        calcit calcit.cirru test --tag wasm --backend native,js,wasm --require-match
         mode=ci calcit calcit.cirru
         calcit calcit.cirru js
         mode=ci node main.mjs

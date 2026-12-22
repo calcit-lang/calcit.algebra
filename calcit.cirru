@@ -29,7 +29,7 @@
               assert= (maybe-class :some 1) (%maybe :some 1)
               assert= (maybe-class :some |text)
                 assert-type (%maybe :some |text) (Maybe0 String)
-            :tags $ #{} :unit
+            :tags $ #{} :unit :wasm
         '%maybe-impl $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defimpl Maybe0 MaybeTrait (.map &map-maybe) (.bind &bind-maybe) (.apply &apply-maybe) (.alt &alt-maybe)
           :examples $ []
@@ -141,6 +141,27 @@
             Fn T $ -> U
             -> $ Maybe0 U
             :generics T U
+          :tests $ [] $ %{} 'TestEntry (:name |map-and-bind)
+            :code $ quote $ do
+              assert= (maybe-class :none)
+                maybe:map (maybe-class :none) inc
+              assert= (maybe-class :some 2)
+                maybe:map (maybe-class :some 1) inc
+              assert= (maybe-class :some 2)
+                maybe:bind (maybe-class :some 1)
+                  fn (x)
+                    fn-type $ Fn Number $ -> (Maybe0 Number)
+                    maybe-class :some $ inc x
+              assert= (maybe-class :none)
+                maybe:bind (maybe-class :none)
+                  fn (x)
+                    fn-type $ Fn Number $ -> (Maybe0 Number)
+                    maybe-class :some $ inc x
+              assert= (maybe-class :some 1)
+                maybe:alt (maybe-class :some 1) (maybe-class :some 2)
+              assert= (maybe-class :some 2)
+                maybe:alt (maybe-class :none) (maybe-class :some 2)
+            :tags $ #{} :unit :wasm
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns algebra.maybe
     'algebra.test $ %{} 'FileEntry
@@ -167,6 +188,21 @@
               _ $ PetMatch :unknown |unknown
           :examples $ []
           :schema $ quote $ Fn algebra.test/animal-class (-> PetMatch)
+          :tests $ [] $ %{} 'TestEntry (:name |pet-matching)
+            :code $ quote $ do
+              assert=
+                match-pet-1 $ animal-class :cat |Mew |orange 6 20
+                PetMatch :cat |Mew |orange 6 20
+              assert=
+                match-pet-1 $ animal-class :horse |Jaky
+                PetMatch :horse |Jaky
+              assert=
+                match-pet-2 $ animal-class :cat |Mew |orange 6 20
+                [] |Cat |Mew
+              assert=
+                match-pet-2 $ animal-class :dog |Dou |orange 6
+                [] "|not cat"
+            :tags $ #{} :unit :wasm
         'match-pet-2 $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn match-pet-2 (pet)
             match pet
@@ -189,76 +225,72 @@
           :examples $ []
           :schema $ quote $ Fn (-> Unit)
         'test-match $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn test-match () |example-1
-            is $ =
+          :code $ quote $ defn test-match ()
+            assert=
               match-pet-1 $ animal-class :cat |Mew |orange 6 20
               PetMatch :cat |Mew |orange 6 20
-            , |example-1
-              is $ =
-                match-pet-1 $ animal-class :horse |Jaky
-                PetMatch :horse |Jaky
-              , |example-2
-                is $ =
-                  match-pet-2 $ animal-class :cat |Mew |orange 6 20
-                  [] |Cat |Mew
-                , |example-2
-                  is $ =
-                    match-pet-2 $ animal-class :dog |Dou |orange 6
-                    [] "|not cat"
+            assert=
+              match-pet-1 $ animal-class :horse |Jaky
+              PetMatch :horse |Jaky
+            assert=
+              match-pet-2 $ animal-class :cat |Mew |orange 6 20
+              [] |Cat |Mew
+            assert=
+              match-pet-2 $ animal-class :dog |Dou |orange 6
+              [] "|not cat"
           :examples $ []
           :schema $ quote $ Fn (-> Unit)
           :tests $ [] $ %{} 'TestEntry (:name |enum-matching)
             :code $ quote $ test-match
             :tags $ #{} :unit
         'test-maybe $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn test-maybe () |map
-            is $ = (algebra.maybe/maybe-class :none)
+          :code $ quote $ defn test-maybe ()
+            assert= (algebra.maybe/maybe-class :none)
               maybe:map (algebra.maybe/maybe-class :none) inc
-            is $ = (algebra.maybe/maybe-class :some 2)
+            assert= (algebra.maybe/maybe-class :some 2)
               maybe:map (algebra.maybe/maybe-class :some 1) inc
-            , |bind
-              is $ = (algebra.maybe/maybe-class :some 2)
-                maybe:bind (algebra.maybe/maybe-class :some 1)
-                  fn (x)
-                    fn-type $ Fn Number $ -> (algebra.maybe/Maybe0 Number)
-                    algebra.maybe/maybe-class :some $ inc x
-              is $ = (algebra.maybe/maybe-class :none)
-                maybe:bind (algebra.maybe/maybe-class :none)
-                  fn (x)
-                    fn-type $ Fn Number $ -> (algebra.maybe/Maybe0 Number)
-                    algebra.maybe/maybe-class :some $ inc x
-              , |apply
-                is $ = (algebra.maybe/maybe-class :some 2)
-                  maybe:apply (algebra.maybe/maybe-class :some 1) (algebra.maybe/maybe-class :some inc)
-                is $ = (algebra.maybe/maybe-class :none)
-                  maybe:apply
-                    assert-type (algebra.maybe/maybe-class :none) (algebra.maybe/Maybe0 Number)
-                    algebra.maybe/maybe-class :some inc
-                is $ = (algebra.maybe/maybe-class :none)
-                  maybe:apply (algebra.maybe/maybe-class :some 1) (algebra.maybe/maybe-class :none)
-                , |alt
-                  is $ = (algebra.maybe/maybe-class :some 1)
-                    maybe:alt (algebra.maybe/maybe-class :some 1) (algebra.maybe/maybe-class :some 2)
-                  is $ = (algebra.maybe/maybe-class :some 1)
-                    maybe:alt (algebra.maybe/maybe-class :some 1) (algebra.maybe/maybe-class :none)
-                  is $ = (algebra.maybe/maybe-class :some 2)
-                    maybe:alt (algebra.maybe/maybe-class :none) (algebra.maybe/maybe-class :some 2)
-                  is $ = (algebra.maybe/maybe-class :none)
-                    maybe:alt (algebra.maybe/maybe-class :none) (algebra.maybe/maybe-class :none)
-                  let
-                      value $ maybe-class :some 1
-                      mapped $ .map value $ fn (x)
-                        fn-type $ Fn Number $ -> String
-                        str x
-                    assert= (maybe-class :some |1)
-                      assert-type mapped $ algebra.maybe/Maybe0 String
-                    assert= (maybe-class :some 2)
-                      .bind value $ fn (x)
-                        fn-type $ Fn Number $ -> (algebra.maybe/Maybe0 Number)
-                        maybe-class :some $ inc x
-                    assert= (maybe-class :some 2)
-                      .apply value $ maybe-class :some inc
-                    assert= value $ .alt value $ maybe-class :some 2
+            assert= (algebra.maybe/maybe-class :some 2)
+              maybe:bind (algebra.maybe/maybe-class :some 1)
+                fn (x)
+                  fn-type $ Fn Number $ -> (algebra.maybe/Maybe0 Number)
+                  algebra.maybe/maybe-class :some $ inc x
+            assert= (algebra.maybe/maybe-class :none)
+              maybe:bind (algebra.maybe/maybe-class :none)
+                fn (x)
+                  fn-type $ Fn Number $ -> (algebra.maybe/Maybe0 Number)
+                  algebra.maybe/maybe-class :some $ inc x
+            assert= (algebra.maybe/maybe-class :some 2)
+              maybe:apply (algebra.maybe/maybe-class :some 1) (algebra.maybe/maybe-class :some inc)
+            assert= (algebra.maybe/maybe-class :none)
+              maybe:apply
+                assert-type (algebra.maybe/maybe-class :none) (algebra.maybe/Maybe0 Number)
+                algebra.maybe/maybe-class :some inc
+            assert= (algebra.maybe/maybe-class :none)
+              maybe:apply (algebra.maybe/maybe-class :some 1)
+                assert-type (algebra.maybe/maybe-class :none)
+                  algebra.maybe/Maybe0 $ Fn Number $ -> Number
+            assert= (algebra.maybe/maybe-class :some 1)
+              maybe:alt (algebra.maybe/maybe-class :some 1) (algebra.maybe/maybe-class :some 2)
+            assert= (algebra.maybe/maybe-class :some 1)
+              maybe:alt (algebra.maybe/maybe-class :some 1) (algebra.maybe/maybe-class :none)
+            assert= (algebra.maybe/maybe-class :some 2)
+              maybe:alt (algebra.maybe/maybe-class :none) (algebra.maybe/maybe-class :some 2)
+            assert= (algebra.maybe/maybe-class :none)
+              maybe:alt (algebra.maybe/maybe-class :none) (algebra.maybe/maybe-class :none)
+            let
+                value $ maybe-class :some 1
+                mapped $ .map value $ fn (x)
+                  fn-type $ Fn Number $ -> String
+                  str x
+              assert= (maybe-class :some |1)
+                assert-type mapped $ algebra.maybe/Maybe0 String
+              assert= (maybe-class :some 2)
+                .bind value $ fn (x)
+                  fn-type $ Fn Number $ -> (algebra.maybe/Maybe0 Number)
+                  maybe-class :some $ inc x
+              assert= (maybe-class :some 2)
+                .apply value $ maybe-class :some inc
+              assert= value $ .alt value $ maybe-class :some 2
           :examples $ []
           :schema $ quote $ Fn (-> Unit)
           :tests $ [] $ %{} 'TestEntry (:name |maybe-operations)
@@ -266,6 +298,4 @@
             :tags $ #{} :unit
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns algebra.test
-          :require
-            calcit.test :refer $ is
-            algebra.maybe :refer $ maybe-class %maybe MaybeTrait maybe:map maybe:bind maybe:apply maybe:alt
+          :require $ algebra.maybe :refer $ maybe-class %maybe MaybeTrait maybe:map maybe:bind maybe:apply maybe:alt
