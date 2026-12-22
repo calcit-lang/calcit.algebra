@@ -3,14 +3,12 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |algebra
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'algebra.test/main!) (:mode :native) (:reload-fn 'algebra.test/reload!) (:target :native)
-      :feature-policy $ {}
+    {} (:init-fn 'algebra.test/main!) (:mode :native) (:reload-fn 'algebra.test/reload!) (:target :native)
       :modules $ []
-      :type-slots $ {}
   :files $ {}
     'algebra.maybe $ %{} 'FileEntry
       :defs $ {}
-        '%maybe $ %{} 'CodeEntry (:doc |)
+        '%maybe $ %{} 'CodeEntry
           :code $ quote $ defmacro %maybe (tag & args)
             if (.empty? args)
               quasiquote $ maybe-class ~tag
@@ -20,7 +18,6 @@
                     v $ .unwrap $ first args
                   quasiquote $ maybe-class ~tag ~v
                 raise "|%maybe expects 0 or 1 payload"
-          :examples $ []
           :schema $ quote $ Macro Syntax (& Syntax)
             -> $ Expr Dynamic
           :tests $ [] $ %{} 'TestEntry (:name |compatibility-construction)
@@ -30,11 +27,7 @@
               assert= (maybe-class :some |text)
                 assert-type (%maybe :some |text) (Maybe0 String)
             :tags $ #{} :unit :wasm
-        '%maybe-impl $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defimpl Maybe0 MaybeTrait (.map &map-maybe) (.bind &bind-maybe) (.apply &apply-maybe) (.alt &alt-maybe)
-          :examples $ []
-          :schema $ quote Impl
-        '&alt-maybe $ %{} 'CodeEntry (:doc |)
+        '&alt-maybe $ %{} 'CodeEntry
           :code $ quote $ defn &alt-maybe (self other)
             match self
               (:none)
@@ -44,11 +37,10 @@
                   _ $ raise $ str-spaced "|unknown other:" other
               (:some _x) self
               _ $ raise $ str-spaced "|unkown self:" self
-          :examples $ []
           :schema $ quote $ Fn (Maybe0 T) (Maybe0 T)
             -> $ Maybe0 T
             :generics T
-        '&apply-maybe $ %{} 'CodeEntry (:doc |)
+        '&apply-maybe $ %{} 'CodeEntry
           :code $ quote $ defn &apply-maybe (self mf)
             match self
               (:none) (maybe-class :none)
@@ -59,39 +51,38 @@
                     maybe-class :some $ f x
                   _ $ raise $ str-spaced "|unknown mf" mf
               _ $ raise $ str-spaced "|unkown data" self
-          :examples $ []
           :schema $ quote $ Fn (Maybe0 T)
             Maybe0 $ Fn T $ -> U
             -> $ Maybe0 U
             :generics T U
-        '&bind-maybe $ %{} 'CodeEntry (:doc |)
+        '&bind-maybe $ %{} 'CodeEntry
           :code $ quote $ defn &bind-maybe (self fm)
             match self
               (:none) (maybe-class :none)
               (:some x) (fm x)
               _ $ raise $ str "|unknown " self
-          :examples $ []
           :schema $ quote $ Fn (Maybe0 T)
             Fn T $ -> $ Maybe0 U
             -> $ Maybe0 U
             :generics T U
-        '&map-maybe $ %{} 'CodeEntry (:doc |)
+        '&map-maybe $ %{} 'CodeEntry
           :code $ quote $ defn &map-maybe (self f)
             match self
               (:none) (maybe-class :none)
               (:some x)
                 maybe-class :some $ f x
               _ $ raise $ str "|invalid case" self
-          :examples $ []
           :schema $ quote $ Fn (Maybe0 T)
             Fn T $ -> U
             -> $ Maybe0 U
             :generics T U
-        'Maybe0 $ %{} 'CodeEntry (:doc |)
+        'Maybe0 $ %{} 'CodeEntry
           :code $ quote $ defenum Maybe0 (:generics T) (:none) (:some T) (:impls MaybeTrait)
-          :examples $ []
           :schema $ quote EnumDef
-        'MaybeTrait $ %{} 'CodeEntry (:doc |)
+        'Maybe0:MaybeTrait $ %{} 'CodeEntry
+          :code $ quote $ defimpl Maybe0 MaybeTrait (.map &map-maybe) (.bind &bind-maybe) (.apply &apply-maybe) (.alt &alt-maybe)
+          :schema $ quote Impl
+        'MaybeTrait $ %{} 'CodeEntry
           :code $ quote $ deftrait MaybeTrait
             .map $ Fn (algebra.maybe/Maybe0 T)
               Fn T $ -> U
@@ -108,35 +99,29 @@
             .alt $ Fn (algebra.maybe/Maybe0 T) (algebra.maybe/Maybe0 T)
               -> $ algebra.maybe/Maybe0 T
               :generics T
-          :examples $ []
           :schema $ quote Trait
-        'maybe-class $ %{} 'CodeEntry (:doc |)
+        'maybe-class $ %{} 'CodeEntry
           :code $ quote $ def maybe-class Maybe0
-          :examples $ []
           :schema $ quote EnumDef
-        'maybe:alt $ %{} 'CodeEntry (:doc |)
+        'maybe:alt $ %{} 'CodeEntry
           :code $ quote $ defn maybe:alt (self other) (&alt-maybe self other)
-          :examples $ []
           :schema $ quote $ Fn (Maybe0 T) (Maybe0 T)
             -> $ Maybe0 T
             :generics T
-        'maybe:apply $ %{} 'CodeEntry (:doc |)
+        'maybe:apply $ %{} 'CodeEntry
           :code $ quote $ defn maybe:apply (self mf) (&apply-maybe self mf)
-          :examples $ []
           :schema $ quote $ Fn (Maybe0 T)
             Maybe0 $ Fn T $ -> U
             -> $ Maybe0 U
             :generics T U
-        'maybe:bind $ %{} 'CodeEntry (:doc |)
+        'maybe:bind $ %{} 'CodeEntry
           :code $ quote $ defn maybe:bind (self f) (&bind-maybe self f)
-          :examples $ []
           :schema $ quote $ Fn (Maybe0 T)
             Fn T $ -> $ Maybe0 U
             -> $ Maybe0 U
             :generics T U
-        'maybe:map $ %{} 'CodeEntry (:doc |)
+        'maybe:map $ %{} 'CodeEntry
           :code $ quote $ defn maybe:map (self f) (&map-maybe self f)
-          :examples $ []
           :schema $ quote $ Fn (Maybe0 T)
             Fn T $ -> U
             -> $ Maybe0 U
@@ -162,23 +147,20 @@
               assert= (maybe-class :some 2)
                 maybe:alt (maybe-class :none) (maybe-class :some 2)
             :tags $ #{} :unit :wasm
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns algebra.maybe
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns algebra.maybe
     'algebra.test $ %{} 'FileEntry
       :defs $ {}
-        'PetMatch $ %{} 'CodeEntry (:doc |)
+        'PetMatch $ %{} 'CodeEntry
           :code $ quote $ defenum PetMatch (:cat String String Number Number) (:dog String String Number) (:bird String String String) (:horse String) (:unknown String)
-          :examples $ []
           :schema $ quote EnumDef
-        'animal-class $ %{} 'CodeEntry (:doc |)
+        'animal-class $ %{} 'CodeEntry
           :code $ quote $ defenum animal-class (:cat String String Number Number) (:dog String String Number) (:bird String String String) (:horse String)
-          :examples $ []
           :schema $ quote EnumDef
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! () (run-tests)
-          :examples $ []
           :schema $ quote $ Fn (-> Unit)
-        'match-pet-1 $ %{} 'CodeEntry (:doc |)
+        'match-pet-1 $ %{} 'CodeEntry
           :code $ quote $ defn match-pet-1 (pet)
             match pet
               (:cat name color age break-times) (PetMatch :cat name color age break-times)
@@ -186,7 +168,6 @@
               (:bird name category origin) (PetMatch :bird name category origin)
               (:horse name) (PetMatch :horse name)
               _ $ PetMatch :unknown |unknown
-          :examples $ []
           :schema $ quote $ Fn algebra.test/animal-class (-> PetMatch)
           :tests $ [] $ %{} 'TestEntry (:name |pet-matching)
             :code $ quote $ do
@@ -203,28 +184,25 @@
                 match-pet-2 $ animal-class :dog |Dou |orange 6
                 [] "|not cat"
             :tags $ #{} :unit :wasm
-        'match-pet-2 $ %{} 'CodeEntry (:doc |)
+        'match-pet-2 $ %{} 'CodeEntry
           :code $ quote $ defn match-pet-2 (pet)
             match pet
               (:cat name color age break-times) ([] |Cat name)
               _ $ [] "|not cat"
-          :examples $ []
           :schema $ quote $ Fn algebra.test/animal-class
             -> $ List String
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! () (run-tests)
-          :examples $ []
           :schema $ quote $ Fn (-> Unit)
-        'run-tests $ %{} 'CodeEntry (:doc |)
+        'run-tests $ %{} 'CodeEntry
           :code $ quote $ defn run-tests ()
             assert= (maybe-class :none) (%maybe :none)
             assert= (maybe-class :some |text)
               assert-type (%maybe :some |text) (algebra.maybe/Maybe0 String)
             test-maybe
             test-match
-          :examples $ []
           :schema $ quote $ Fn (-> Unit)
-        'test-match $ %{} 'CodeEntry (:doc |)
+        'test-match $ %{} 'CodeEntry
           :code $ quote $ defn test-match ()
             assert=
               match-pet-1 $ animal-class :cat |Mew |orange 6 20
@@ -238,12 +216,11 @@
             assert=
               match-pet-2 $ animal-class :dog |Dou |orange 6
               [] "|not cat"
-          :examples $ []
           :schema $ quote $ Fn (-> Unit)
           :tests $ [] $ %{} 'TestEntry (:name |enum-matching)
             :code $ quote $ test-match
             :tags $ #{} :unit
-        'test-maybe $ %{} 'CodeEntry (:doc |)
+        'test-maybe $ %{} 'CodeEntry
           :code $ quote $ defn test-maybe ()
             assert= (algebra.maybe/maybe-class :none)
               maybe:map (algebra.maybe/maybe-class :none) inc
@@ -291,11 +268,10 @@
               assert= (maybe-class :some 2)
                 .apply value $ maybe-class :some inc
               assert= value $ .alt value $ maybe-class :some 2
-          :examples $ []
           :schema $ quote $ Fn (-> Unit)
           :tests $ [] $ %{} 'TestEntry (:name |maybe-operations)
             :code $ quote $ test-maybe
             :tags $ #{} :unit
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns algebra.test
-          :require $ algebra.maybe :refer $ maybe-class %maybe MaybeTrait maybe:map maybe:bind maybe:apply maybe:alt
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns algebra.test $ :require
+          algebra.maybe :refer $ maybe-class %maybe MaybeTrait maybe:map maybe:bind maybe:apply maybe:alt
