@@ -1,6 +1,6 @@
 # Experimental Calcit Algebra
 
-在线浏览源码：[Calcit Viewer](https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/calcit.algebra)。
+在线浏览源码：<a href="https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/calcit.algebra" target="_blank" rel="noopener noreferrer">Calcit Viewer</a>。
 
 Typed Maybe operations for exploring algebraic composition.
 
