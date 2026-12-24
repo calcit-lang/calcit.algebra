@@ -1,5 +1,7 @@
 # Experimental Calcit Algebra
 
+在线浏览源码：[Calcit Viewer](https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/calcit.algebra)。
+
 Typed Maybe operations for exploring algebraic composition.
 
 ## 使用者影响
