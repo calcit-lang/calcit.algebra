@@ -10,54 +10,63 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  check:
+    uses: calcit-lang/setup-calcit/.github/workflows/check-module.yml@v1.6.1
+    with:
+      entries: default
+      check-tests: true
+      check-docs: true
+
+  verify-backends:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-    - uses: actions/checkout@v7.0.1
-      with:
-        persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
-    - uses: actions/setup-node@v6.5.0
-      with:
-        node-version: 24
+      - uses: actions/setup-node@v6.5.0
+        with:
+          node-version: 24
 
-    - name: Enable Corepack
-      run: |
-        corepack enable
-        corepack prepare yarn@4.18.0 --activate
+      - name: Enable Corepack
+        run: |
+          corepack enable
+          corepack prepare yarn@4.18.0 --activate
 
-    - id: calcit
-      uses: calcit-lang/setup-calcit@v1.6.1
-      with:
-        tools: calcit,caps
-        deps-file: deps.cirru
+      - id: calcit
+        uses: calcit-lang/setup-calcit@v1.6.1
+        with:
+          tools: calcit,caps
+          deps-file: deps.cirru
 
-    - name: Install and validate
-      run: |
-        caps --strict --ci
-        yarn install --immutable
-        caps verify --toolchain
-        calcit calcit.cirru edit format
-        git diff --quiet --exit-code -- calcit.cirru
-        calcit calcit.cirru --check-only --all-defs --include-tests --static-core
-        calcit calcit.cirru fix --workflow strict --verify
-        calcit calcit.cirru --check-only --ns algebra.maybe --summary-only --format edn
-        calcit calcit.cirru analyze weak-types --only coverage --summary-only --format edn
-        calcit calcit.cirru analyze weak-types --only deprecated-call --summary-only --format edn
-        calcit calcit.cirru docs format-md README.md --check
-        calcit calcit.cirru docs check-md README.md --failures-only
+      - name: Install strict dependencies
+        run: |
+          set -euo pipefail
+          caps --strict --ci
+          yarn install --immutable
+          caps verify --toolchain
 
-    - name: Test native, JavaScript, and WASM backends
-      run: |
-        calcit calcit.cirru test --backend native,js --require-match
-        calcit calcit.cirru test --tag wasm --backend native,js,wasm --require-match
-        mode=ci calcit calcit.cirru
-        calcit calcit.cirru js
-        mode=ci node main.mjs
+      - name: Static-core & weak-types checks
+        run: |
+          set -euo pipefail
+          calcit calcit.cirru --check-only --all-defs --include-tests --static-core
+          calcit calcit.cirru fix --workflow strict --verify
+          calcit calcit.cirru --check-only --ns algebra.maybe --summary-only --format edn
+          calcit calcit.cirru analyze weak-types --only coverage --summary-only --format edn
+          calcit calcit.cirru analyze weak-types --only deprecated-call --summary-only --format edn
 
-    - name: Replay definition tests across supported backends
-      run: |
-        set -euo pipefail
-        calcit calcit.cirru test --entry default --backend native,js --require-match
-        calcit calcit.cirru test --entry default --tag wasm --backend native,js,wasm --require-match
+      - name: Test native, JavaScript, and WASM backends
+        run: |
+          set -euo pipefail
+          calcit calcit.cirru test --backend native,js --require-match
+          calcit calcit.cirru test --tag wasm --backend native,js,wasm --require-match
+          mode=ci calcit calcit.cirru
+          calcit calcit.cirru js
+          mode=ci node main.mjs
+
+      - name: Replay definition tests across supported backends
+        run: |
+          set -euo pipefail
+          calcit calcit.cirru test --entry default --backend native,js --require-match
+          calcit calcit.cirru test --entry default --tag wasm --backend native,js,wasm --require-match
